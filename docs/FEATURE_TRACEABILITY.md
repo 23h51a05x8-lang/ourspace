@@ -22,8 +22,8 @@ The 72 items below preserve the feature scope named in the referenced conversati
 | F16 | Devices & sync | Cross-device synchronization | Sync | not started | Authorized state sync and conflict handling |
 | F17 | Devices & sync | Offline access and persistent local queue | Messaging foundation | not started | Offline/reconnect, no duplicate actions |
 | F18 | Devices & sync | Draft synchronization | Sync | not started | Draft scope, encryption and conflict tests |
-| F19 | Conversations | One-to-one conversations | Messaging | not started | Only members can retrieve conversation |
-| F20 | Conversations | Group conversations | Messaging | not started | Membership and change authorization |
+| F19 | Conversations | One-to-one conversations | V1 / Messaging | in progress | Metadata-only schema, active-member RLS, and guarded open RPC prepared with allow/deny pgTAP coverage; cannot verify until local database tests run and migration is reviewed/applied |
+| F20 | Conversations | Group conversations | Later (post-V1) | not started | Membership and change authorization |
 | F21 | Conversations | Conversation membership management | Messaging | not started | Add/remove and authorization tests |
 | F22 | Conversations | Conversation list and unread state | Messaging | not started | Authorized list and unread counts |
 | F23 | Conversations | Search conversations/messages | Messaging | not started | Search respects membership and E2EE design |
@@ -78,6 +78,8 @@ The 72 items below preserve the feature scope named in the referenced conversati
 | F72 | Admin & quotas | Privacy-preserving operational monitoring | Admin | not started | No plaintext or secret leakage in logs |
 
 ## Current delivery snapshot (2026-12-09)
+- Primary release scope is explicitly one-to-one text conversations only. Group texts and group calls are deferred; all 72 rows remain in the broader backlog.
+- One-to-one conversation metadata schema, pair-idempotent open RPC, and RLS/role regression tests are prepared locally. No message bodies or attachments are included. The migration is not applied because the local database is unavailable; cloud conversation features remain inactive.
 - Phase 0 foundation is implemented. After the signed-in-home and reduced-motion fixes, typecheck, lint, unit tests (3), and Expo web export all completed successfully. Expo Doctor also passed all 18 checks after aligning React Native with Expo SDK 54.
 - Phase 1 auth and invite UI, client functions, Edge Function source, and schema are in progress. Invitee input normalization/validation has six unit tests; the screen handles network failures and the account-created/sign-in-required response. Signed-in home checks the caller's profile status and blocks pending/suspended/missing profiles; active-status rules have unit tests, but the live profile journey is not yet E2E verified. Edge Functions are not deployed; owner bootstrap ID/secrets are not configured; cloud public-signup settings have not been verified. Do not distribute or rely on the invite flow yet.
 - Supabase migrations `profiles_invitation_foundation` and `invitation_auth` were applied. Both tables have RLS enabled and zero rows. Inspection confirmed the pre-existing `public.rls_auto_enable()` SECURITY DEFINER event-trigger function had direct grants to PUBLIC, anon, authenticated, and service_role. A local migration and pgTAP regression test now revoke API execution while preserving the event trigger; neither has been applied to the cloud database. Local database tests were attempted with Supabase CLI and could not connect because no local database is running; run Docker/Supabase locally before accepting the migration.
