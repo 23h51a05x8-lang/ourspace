@@ -10,6 +10,7 @@
 - Responsive web/PWA and Android as the primary release targets; iOS PWA remains a supported target subject to device testing.
 - **No group texts and no group calls in V1.** Group conversations and all call features remain later-release backlog items.
 - No message body or attachment content is stored or sent before the E2EE compatibility gate is satisfied.
+- The compatibility review is recorded in [E2EE evaluation](E2EE_EVALUATION.md); no implementation is approved yet.
 
 This narrows the first release, not the full product backlog. Keep all 72 requirements in the traceability matrix and mark deferred requirements clearly.
 
