@@ -5,8 +5,8 @@ The 72 items below preserve the feature scope named in the referenced conversati
 | ID | Module | Feature requirement | Planned slice | Status | Acceptance evidence |
 |---|---|---|---|---|---|
 | F01 | Identity & access | Owner account and protected admin authorization | 1 | not started | Owner-only control positive/negative test |
-| F02 | Identity & access | Invitation-only registration | 1 | in progress | UI and Edge Function source exist; deploy and verify public signup is disabled |
-| F03 | Identity & access | Single-use expiring invitations | 1 | in progress | Hashed token schema and atomic redemption RPC applied; endpoint tests pending |
+| F02 | Identity & access | Invitation-only registration | 1 | in progress | Join UI and server-side Edge Function source exist; client validation tests pass; deploy and verify public signup is disabled |
+| F03 | Identity & access | Single-use expiring invitations | 1 | in progress | Hashed token schema and atomic redemption RPC applied; generated token format is checked client-side; deployed endpoint and concurrency tests pending |
 | F04 | Identity & access | Member profiles | 1 | in progress | Profile schema/RLS applied; user journey and denial tests pending |
 | F05 | Identity & access | Sign in and sign out | 1 | in progress | Client auth form wired; cloud journey and persistence checks pending |
 | F06 | Identity & access | Session recovery/refresh | 1 | not started | Refresh and expired session behavior |
@@ -79,9 +79,9 @@ The 72 items below preserve the feature scope named in the referenced conversati
 
 ## Current delivery snapshot (2026-12-09)
 - Phase 0 foundation is implemented. After the signed-in-home and reduced-motion fixes, typecheck, lint, unit tests (3), and Expo web export all completed successfully. Expo Doctor also passed all 18 checks after aligning React Native with Expo SDK 54.
-- Phase 1 auth and invite UI, client functions, Edge Function source, and schema are in progress. Edge Functions are not deployed; the owner bootstrap ID/secrets are not configured; cloud public-signup settings have not been verified. Do not distribute or rely on the invite flow yet.
+- Phase 1 auth and invite UI, client functions, Edge Function source, and schema are in progress. Invitee input normalization/validation has six unit tests; the screen handles network failures and the account-created/sign-in-required response. Edge Functions are not deployed; owner bootstrap ID/secrets are not configured; cloud public-signup settings have not been verified. Do not distribute or rely on the invite flow yet.
 - Supabase migrations `profiles_invitation_foundation` and `invitation_auth` were applied. Both tables have RLS enabled and zero rows. The connected project still reports the pre-existing exposed `public.rls_auto_enable()` SECURITY DEFINER warning. Local Docker tests were unavailable.
-- The connected GitHub `ourspace` repository is public and has changed from the previously observed empty state (size 10). Keep source local until it is private or another private destination is selected. No project files were pushed.
+- The connected GitHub `ourspace` repository is public and contains the foundation source and this status tracker. Do not add credentials, secrets, or user data to this public repository.
 - `npm audit fix` could not query the registry. Earlier audit found 25 production dependency advisories; rerun and review after registry access is stable.
 - Juice is connected but its account balance is negative and shows zero designs available. No design generation was charged; `DESIGN.md` is a brief only.
 
