@@ -30,7 +30,7 @@ Clients use the publishable Supabase key and the signed-in user's JWT. RLS is th
 1. `profiles`: `id` references `auth.users`; display fields and server-maintained role/status; RLS self-read/update with protected columns.
 2. `invitations`: hashed token, creator, intended email (optional), expiry, redemption and revocation timestamps; owner-only issue/list/revoke; safe redemption function.
 3. `devices` and keys only after device trust/key model is selected.
-4. Conversations, memberships, encrypted message envelopes and receipts only after E2EE review.
+4. One-to-one conversation metadata and access controls; encrypted message envelopes and receipts only after E2EE review. V1 has no group conversations or group calls.
 5. Feature tables follow dependency order in the traceability matrix.
 
 ## Deployment and environments
@@ -40,7 +40,7 @@ Clients use the publishable Supabase key and the signed-in user's JWT. RLS is th
 - Secrets: local `.env` ignored; CI secrets in host secret storage. Only `EXPO_PUBLIC_*` values can enter the client bundle, and only publishable public values belong there.
 
 ## Encryption decision gate
-Before messaging: compare maintained audited E2EE protocols for Expo web/Android/iOS PWA, multi-device identity, group semantics, key rotation/revocation, recovery, offline delivery, push metadata, auditability and licensing. Prototype interoperability and threat-model it. Do not store plaintext drafts remotely or claim E2EE until a reviewed implementation passes cross-platform tests. E2EE does not prevent screenshots, compromised devices, or recipient copies.
+Before V1 messaging: compare maintained audited E2EE protocols for Expo web/Android/iOS PWA, one-to-one identity and device handling, key rotation/revocation, recovery, offline delivery, push metadata, auditability and licensing. Group protocol support can be recorded for later releases, but group texts/calls are not part of V1. Prototype interoperability and threat-model it. Do not store plaintext drafts remotely or claim E2EE until a reviewed implementation passes cross-platform tests. E2EE does not prevent screenshots, compromised devices, or recipient copies.
 
 ## Rejected defaults
 - No public registration, custom cryptography, unrestricted admin message browsing, service-role client access, public media buckets, custom backend fleet, or automatic message/photo deletion without explicit retention requirements.
