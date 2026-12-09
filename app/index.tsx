@@ -1,8 +1,9 @@
 import { Link } from "expo-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { AccessibilityInfo, Pressable, ScrollView, StyleSheet, Text, View, useColorScheme, useWindowDimensions } from "react-native";
+import { AccessibilityInfo, ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, useColorScheme, useWindowDimensions } from "react-native";
 import { hasSupabaseConfig, supabase } from "../src/lib/supabase";
+import { isActiveMember } from "../src/lib/member-access";
 
 const palette = {
   light: { background: "#f5f6fa", surface: "#ffffff", text: "#172033", muted: "#697386", accent: "#5367e8", accentSoft: "#eceeff", line: "#e6e8ef", good: "#21765b" },
@@ -16,19 +17,48 @@ export default function HomeScreen() {
   const compact = width < 720;
   const [reduceMotion, setReduceMotion] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
+  const [membership, setMembership] = useState<"checking" | "active" | "inactive" | "error" | "signed-out">("checking");
+  const mounted = useRef(false);
+  const membershipRequest = useRef(0);
+
+  const verifyMembership = useCallback(async (nextSession: Session | null) => {
+    const requestId = ++membershipRequest.current;
+    if (!mounted.current) return;
+    setSession(nextSession);
+    if (!nextSession || !supabase) {
+      setMembership("signed-out");
+      return;
+    }
+    setMembership("checking");
+    try {
+      const { data, error } = await supabase.from("profiles").select("status").eq("id", nextSession.user.id).maybeSingle();
+      if (!mounted.current || requestId !== membershipRequest.current) return;
+      setMembership(error ? "error" : isActiveMember(data?.status) ? "active" : "inactive");
+    } catch {
+      if (mounted.current && requestId === membershipRequest.current) setMembership("error");
+    }
+  }, []);
 
   useEffect(() => {
-    let mounted = true;
-    if (!supabase) return () => { mounted = false; };
-    void supabase.auth.getSession().then(({ data }) => {
-      if (mounted) setSession(data.session);
+    mounted.current = true;
+    if (!supabase) {
+      setMembership("signed-out");
+      return () => { mounted.current = false; };
+    }
+    void supabase.auth.getSession().then(({ data }) => { if (mounted.current) void verifyMembership(data.session); }).catch(() => {
+      if (mounted.current) setMembership("signed-out");
     });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => setSession(nextSession));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => { void verifyMembership(nextSession); });
     return () => {
-      mounted = false;
+      mounted.current = false;
+      membershipRequest.current += 1;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [verifyMembership]);
+
+  const retryMembershipCheck = () => {
+    if (session) void verifyMembership(session);
+  };
 
   useEffect(() => {
     void AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => undefined);
@@ -37,6 +67,22 @@ export default function HomeScreen() {
   }, []);
 
   if (session) {
+    if (membership !== "active") {
+      return (
+        <View style={[styles.page, styles.membershipPage, { backgroundColor: colors.background }]}>
+          <View style={[styles.frame, styles.frameCompact, styles.membershipCard, { backgroundColor: colors.surface, borderColor: colors.line }]}>
+            {membership === "checking" ? <ActivityIndicator accessibilityLabel="Checking membership" color={colors.accent} /> : <Text accessibilityRole="header" style={[styles.valueTitle, { color: colors.text }]}>{membership === "error" ? "Couldn’t check your access" : "This space is for invited members"}</Text>}
+            <Text accessibilityRole={membership === "inactive" ? "alert" : undefined} style={[styles.valueBody, styles.membershipCopy, { color: colors.muted }]}>
+              {membership === "checking" ? "Checking your membership…" : membership === "error" ? "Check your connection and try again." : "This account isn’t active in OurSpace yet. Contact the owner if you think this is a mistake."}
+            </Text>
+            {membership === "error" && <Pressable accessibilityRole="button" onPress={retryMembershipCheck} style={[styles.membershipAction, { backgroundColor: colors.accent }]}><Text style={styles.membershipActionText}>Try again</Text></Pressable>}
+            <Pressable accessibilityRole="button" onPress={() => void supabase?.auth.signOut()} style={styles.signOutButton}>
+              <Text style={styles.signOutText}>Sign out</Text>
+            </Pressable>
+          </View>
+        </View>
+      );
+    }
     return (
       <View style={[styles.page, { backgroundColor: colors.background, justifyContent: "center" }]}>
         <View style={[styles.frame, styles.frameCompact]}>
@@ -100,7 +146,7 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  page: { flexGrow: 1, minHeight: "100%", paddingHorizontal: 24, paddingBottom: 36 },
+  page: { flexGrow: 1, minHeight: "100%", paddingHorizontal: 24, paddingBottom: 36 }, membershipPage: { justifyContent: "center" }, membershipCard: { borderWidth: 1, borderRadius: 24, padding: 24, gap: 12, alignItems: "flex-start" }, membershipCopy: { fontSize: 14, lineHeight: 21 }, membershipAction: { minHeight: 48, borderRadius: 15, paddingHorizontal: 18, alignItems: "center", justifyContent: "center", marginTop: 4 }, membershipActionText: { color: "white", fontSize: 14, fontWeight: "700" },
   frame: { width: "100%", maxWidth: 1120, alignSelf: "center" }, frameCompact: { maxWidth: 520 },
   topbar: { height: 84, flexDirection: "row", alignItems: "center", gap: 10 },
   brandMark: { width: 34, height: 34, borderRadius: 12, backgroundColor: "#5367e8", alignItems: "center", justifyContent: "center" }, brandGlyph: { color: "white", fontSize: 25, fontWeight: "700", marginTop: -3 },
