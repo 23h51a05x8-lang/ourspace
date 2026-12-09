@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "OurSpace",
+    "slug": "ourspace",
+    "scheme": "ourspace",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router"],
+    "experiments": { "typedRoutes": true },
+    "web": { "bundler": "metro", "output": "static" },
+    "android": { "package": "app.ourspace.private" }
+  }
+}
