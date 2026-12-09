@@ -4,6 +4,15 @@
 **Audience:** project owner, contributors, future maintainers.  
 **Canonical scope:** [feature traceability](FEATURE_TRACEABILITY.md).
 
+## Primary release scope (V1)
+- Private invite-only accounts, owner-controlled invitations, member profile/access status, and sign-out/session handling.
+- One-to-one text conversations only, with dependable send/receive, retry-safe delivery, and basic delivery state after the E2EE decision is implemented and verified.
+- Responsive web/PWA and Android as the primary release targets; iOS PWA remains a supported target subject to device testing.
+- **No group texts and no group calls in V1.** Group conversations and all call features remain later-release backlog items.
+- No message body or attachment content is stored or sent before the E2EE compatibility gate is satisfied.
+
+This narrows the first release, not the full product backlog. Keep all 72 requirements in the traceability matrix and mark deferred requirements clearly.
+
 ## Product vision
 OurSpace is a private, owner-centric communication space for the owner and approximately ten invited, trusted people. It should feel calm, immediate, polished, and familiar across web, Android, and an iOS home-screen web app. Privacy and dependable core messaging take priority over breadth of unfinished screens.
 
@@ -44,9 +53,10 @@ OurSpace is a private, owner-centric communication space for the owner and appro
 - Secure owner bootstrap, invitations with expiry/single use, sign-in/sign-out/session handling, profile row, RLS, rate limits/abuse controls, admin/member denial tests.
 - Acceptance: public signup denied; invalid/expired/reused invite denied; invitee cannot elevate privileges; member cannot access owner controls; session recovery works.
 
-### Phase 2 — Encryption decision and messaging core
+### Phase 2 — Encryption decision and one-to-one messaging core
 - Written E2EE compatibility evaluation and decision before sensitive content handling.
-- Membership-based conversations, idempotent encrypted message envelopes, realtime, offline queue, receipts and data minimization.
+- One-to-one conversation metadata and access controls first; then idempotent encrypted message envelopes, realtime, offline queue, receipts and data minimization.
+- No group text or group call functionality in V1.
 - Acceptance includes cross-user denial and database inspection confirming ciphertext only.
 
 ### Later vertical slices
