@@ -37,6 +37,12 @@ For each vertical slice: typecheck → lint → focused unit/component tests →
 | Owner manages invitation | allowed and audited |
 | Unrelated user reads profile/invitation | denied |
 
+## V1 release boundary
+- Exercise only owner/member invite journeys and one-to-one conversation flows in the primary release.
+- Confirm no group text or group call controls/routes are exposed in V1.
+- Retain group conversations and call features in the full 72-feature backlog for later releases.
+- Do not run content messaging tests until E2EE is selected; initial conversation tests cover metadata authorization only.
+
 ## Phase 2 messaging matrix (after E2EE gate)
 Test valid send, empty/oversize rejection, offline queue, reconnect, idempotent retry, receipt updates, unrelated member denial, blocked member behavior, ciphertext inspection, restart recovery, key rotation and device revocation. Never use a plaintext test as proof of production E2EE.
 
