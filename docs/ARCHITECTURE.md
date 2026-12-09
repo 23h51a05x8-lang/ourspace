@@ -40,7 +40,7 @@ Clients use the publishable Supabase key and the signed-in user's JWT. RLS is th
 - Secrets: local `.env` ignored; CI secrets in host secret storage. Only `EXPO_PUBLIC_*` values can enter the client bundle, and only publishable public values belong there.
 
 ## Encryption decision gate
-Before V1 messaging: compare maintained audited E2EE protocols for Expo web/Android/iOS PWA, one-to-one identity and device handling, key rotation/revocation, recovery, offline delivery, push metadata, auditability and licensing. Group protocol support can be recorded for later releases, but group texts/calls are not part of V1. Prototype interoperability and threat-model it. Do not store plaintext drafts remotely or claim E2EE until a reviewed implementation passes cross-platform tests. E2EE does not prevent screenshots, compromised devices, or recipient copies.
+The initial [E2EE compatibility review](E2EE_EVALUATION.md) found no approved drop-in implementation for Expo web/Android/iOS PWA on the current Supabase-only architecture. Complete a platform prototype, key-storage/recovery threat model, and license review before choosing. Group protocol support can be recorded for later releases, but group texts/calls are not part of V1. Do not store plaintext drafts remotely or claim E2EE until a reviewed implementation passes cross-platform tests. E2EE does not prevent screenshots, compromised devices, or recipient copies.
 
 ## Rejected defaults
 - No public registration, custom cryptography, unrestricted admin message browsing, service-role client access, public media buckets, custom backend fleet, or automatic message/photo deletion without explicit retention requirements.
