@@ -9,6 +9,7 @@ For each vertical slice: typecheck → lint → focused unit/component tests →
 - Unit: invitation validation, state transitions, limits, idempotency, encryption envelope handling (after protocol selection).
 - Components: React Native Testing Library for input, errors, accessibility and reduced motion.
 - Database: pgTAP for constraints, grants and RLS. Include positive and negative roles.
+- Run local database tests with `npx supabase test db`; do not use `--remote` for routine verification.
 - Integration: Supabase Auth, invitation redemption, session refresh, Postgres and Realtime.
 - Web E2E: Playwright for welcome/login/invite/error paths and responsive layout.
 - Android E2E: Maestro when native build/emulator available.
